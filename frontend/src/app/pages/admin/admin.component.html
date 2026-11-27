@@ -1,0 +1,127 @@
+<div class="admin section">
+  <header class="top">
+    <a routerLink="/" class="back">← voltar ao jardim</a>
+    <h1>Cuidar do jardim <span aria-hidden="true">🌸</span></h1>
+    <button type="button" class="btn-glow ghost" (click)="logout()"><app-icon name="key" /> sair</button>
+  </header>
+
+  <div class="grid">
+    <!-- Estatísticas -->
+    <section class="panel glass">
+      <h2>Contador</h2>
+      @if (stats.stats(); as s) {
+        <p class="big">{{ s.days_inspired }} <small>dias</small></p>
+        <p class="dim">desde {{ s.since_date | date: 'dd/MM/yyyy' }} · {{ s.total_messages }} recados · {{ s.total_goals_done }} metas cumpridas</p>
+      }
+      <button type="button" class="btn-glow" (click)="tick()">+1 dia (tick)</button>
+    </section>
+
+    <!-- Frases -->
+    <section class="panel glass">
+      <h2>Frases rotativas <small>({{ quotes.quotes().length }})</small></h2>
+      <form (ngSubmit)="addQuote()" class="row">
+        <div class="field grow">
+          <label for="ad-quote">Nova frase</label>
+          <textarea id="ad-quote" name="quote" rows="3" [(ngModel)]="newQuote" maxlength="400"></textarea>
+        </div>
+        <button type="submit" class="btn-glow" [disabled]="newQuote().trim().length < 3">adicionar</button>
+      </form>
+      <ul class="list">
+        @for (q of quotes.quotes(); track q.id) {
+          <li><em>“{{ q.text }}”</em></li>
+        }
+      </ul>
+    </section>
+
+    <!-- Metas -->
+    <section class="panel glass">
+      <h2>Metas</h2>
+      <form (ngSubmit)="addGoal()" class="stack">
+        <div class="field">
+          <label for="ad-goal-title">Título</label>
+          <input id="ad-goal-title" name="gtitle" [(ngModel)]="newGoal.title" maxlength="160" />
+        </div>
+        <div class="field">
+          <label for="ad-goal-desc">Descrição</label>
+          <textarea id="ad-goal-desc" name="gdesc" rows="2" [(ngModel)]="newGoal.description" maxlength="600"></textarea>
+        </div>
+        <button type="submit" class="btn-glow" [disabled]="newGoal.title().trim().length < 2">criar meta</button>
+      </form>
+      <ul class="list">
+        @for (g of goals.goals(); track g.id) {
+          <li class="item">
+            <span>{{ g.done ? '✅' : '⬜' }} {{ g.title }}</span>
+            <button type="button" class="icon-btn" (click)="removeGoal(g.id)" aria-label="Remover meta"><app-icon name="trash" /></button>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- Faixas -->
+    <section class="panel glass wide">
+      <h2>Faixas do player</h2>
+      <form (ngSubmit)="addTrack()" class="track-form">
+        <div class="field">
+          <label for="ad-t-title">Título *</label>
+          <input id="ad-t-title" name="ttitle" [(ngModel)]="newTrack.title" />
+        </div>
+        <div class="field">
+          <label for="ad-t-artist">Artista *</label>
+          <input id="ad-t-artist" name="tartist" [(ngModel)]="newTrack.artist" />
+        </div>
+        <div class="field">
+          <label for="ad-t-source">Fonte</label>
+          <select id="ad-t-source" name="tsource" [(ngModel)]="newTrack.source">
+            <option value="file">Arquivo (MP3/OGG por URL)</option>
+            <option value="youtube">YouTube</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ad-t-audio">URL do áudio / vídeo *</label>
+          <input id="ad-t-audio" name="taudio" [(ngModel)]="newTrack.audioUrl" placeholder="https://… ou link do YouTube" />
+        </div>
+        <div class="field">
+          <label for="ad-t-cover">URL da capa</label>
+          <input id="ad-t-cover" name="tcover" [(ngModel)]="newTrack.coverUrl" placeholder="https://… ou covers/arquivo.svg" />
+        </div>
+        <div class="field">
+          <label for="ad-t-dur">Duração (s)</label>
+          <input id="ad-t-dur" name="tdur" type="number" min="0" [(ngModel)]="newTrack.durationSec" />
+        </div>
+        <div class="field span2">
+          <label for="ad-t-lrc">Letra LRC (sincronizada)</label>
+          <textarea id="ad-t-lrc" name="tlrc" rows="6" [(ngModel)]="newTrack.lrc" placeholder="[00:12.00]Primeira linha&#10;[00:18.50]Segunda linha"></textarea>
+        </div>
+        <div class="field span2">
+          <label for="ad-t-plain">Letra em texto puro</label>
+          <textarea id="ad-t-plain" name="tplain" rows="6" [(ngModel)]="newTrack.plainLyrics"></textarea>
+        </div>
+        <button type="submit" class="btn-glow" [disabled]="!newTrack.title().trim() || !newTrack.artist().trim() || !newTrack.audioUrl().trim()">adicionar faixa</button>
+      </form>
+      <ul class="list">
+        @for (t of tracks.tracks(); track t.id) {
+          <li class="item">
+            <span><strong>{{ t.title }}</strong> — {{ t.artist }} <small class="dim">({{ t.source }}{{ t.lrc ? ', LRC' : '' }}{{ t.plainLyrics ? ', texto' : '' }})</small></span>
+            <button type="button" class="icon-btn" (click)="removeTrack(t.id)" aria-label="Remover faixa"><app-icon name="trash" /></button>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- Recados -->
+    <section class="panel glass wide">
+      <h2>Recados recebidos <small>({{ messages().length }})</small></h2>
+      <button type="button" class="btn-glow ghost" (click)="loadMessages()" [disabled]="loadingMessages()">atualizar</button>
+      <ul class="messages">
+        @for (m of messages(); track m.id) {
+          <li>
+            <header><strong>{{ m.name }}</strong> <small class="dim">{{ m.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small></header>
+            <p>{{ m.message }}</p>
+          </li>
+        } @empty {
+          <li class="dim">Nenhum recado ainda. (Lembrete: no Render free, o disco é apagado a cada reinício.)</li>
+        }
+      </ul>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,14 @@
+# Front
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Back
+backend/.venv/
+backend/.env
+__pycache__/
+*.pyc
+
+# Sistema
+.DS_Store
+Thumbs.db

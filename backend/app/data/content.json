@@ -1,0 +1,12 @@
+{
+  "messageReplies": [
+    "{nome}, seu recado pousou aqui como pétala em água calma — leve, mas fazendo círculos que vão longe. Obrigado por deixar um pedaço seu neste jardim.",
+    "Recebido, {nome}. Suas palavras agora moram entre as cerejeiras deste lugar, florindo em silêncio até serem lidas com o cuidado que merecem.",
+    "{nome}, obrigado. Seu recado foi guardado do jeito que se guarda uma flor dentro de um livro: com delicadeza, para durar mais do que a estação."
+  ],
+  "lyricsFallback": [
+    "Deixe a melodia te guiar por essa pétala de som…",
+    "A letra dessa você já sabe de cor — fecha os olhos e deixa ela cantar por dentro.",
+    "Sem legenda aqui. Só o som, o vento no capacete e espaço de sobra para eu pensar em você."
+  ]
+}

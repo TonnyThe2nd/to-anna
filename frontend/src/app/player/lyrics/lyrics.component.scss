@@ -1,0 +1,199 @@
+@use 'tokens' as *;
+
+:host {
+  --lyric-size: clamp(1.75rem, 2.6vw, 2.25rem); // 28–36px
+  display: block;
+  position: relative;
+  height: 100%;
+  min-height: 340px;
+}
+
+:host(.full) {
+  --lyric-size: clamp(2.3rem, 5.2vw, 3.6rem);
+}
+
+.viewport {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  // Máscaras de fade no topo e na base
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0 clamp(12px, 3vw, 36px);
+  // A lista inteira desliza para manter a linha ativa centralizada
+  transition: transform 0.7s $ease-soft;
+  will-change: transform;
+}
+
+li {
+  padding: 0.32em 0;
+  text-align: center;
+  font-family: $font-poetic;
+  font-style: italic;
+  font-weight: 500;
+  font-size: var(--lyric-size);
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.6);
+  // Próximas linhas: perdem opacidade com a distância
+  opacity: clamp(0.14, calc(0.95 - var(--dist, 0) * 0.17), 0.95);
+  filter: blur(min(calc(var(--dist, 0) * 0.35px), 1.6px));
+  transform: scale(0.96);
+  transform-origin: center;
+  transition:
+    color 0.4s ease,
+    opacity 0.4s ease,
+    transform 0.4s $ease-soft,
+    filter 0.4s ease;
+  cursor: pointer;
+
+  &:hover {
+    color: rgba(255, 255, 255, 0.9);
+    opacity: 1;
+    filter: none;
+  }
+
+  // Linhas anteriores: sobem esmaecendo mais rápido
+  &.past {
+    opacity: clamp(0.08, calc(0.55 - var(--dist, 0) * 0.16), 0.55);
+  }
+
+  // Linha ATIVA
+  &.active {
+    color: $sakura;
+    opacity: 1;
+    filter: drop-shadow(0 0 14px rgba(255, 183, 213, 0.55)) drop-shadow(0 0 32px rgba(233, 30, 99, 0.3));
+    transform: scale(1.08);
+  }
+}
+
+.txt {
+  display: inline;
+}
+
+// Karaokê: preenchimento progressivo em gradiente rosa sobre branco 60%
+.karaoke li.active .txt:not(.instrumental) {
+  background-image: linear-gradient(
+    90deg,
+    $white 0%,
+    $sakura calc(var(--p, 0%) * 0.6),
+    $sakura-deep var(--p, 0%),
+    rgba(255, 255, 255, 0.55) calc(var(--p, 0%) + 3%),
+    rgba(255, 255, 255, 0.55) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+// Linhas instrumentais (♪): três pontinhos pulsando
+.instrumental {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  height: 1em;
+  i {
+    width: 0.24em;
+    height: 0.24em;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
+  }
+}
+li.active .instrumental i {
+  animation: dot 1.2s ease-in-out infinite;
+  &:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  &:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}
+
+// Texto puro
+.plain {
+  height: 100%;
+  overflow-y: auto;
+  padding: 30% clamp(12px, 3vw, 36px);
+  text-align: center;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  p {
+    font-family: $font-poetic;
+    font-style: italic;
+    font-size: calc(var(--lyric-size) * 0.86);
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .gap {
+    height: 0.9em;
+  }
+  .badge {
+    position: sticky;
+    top: 0;
+    display: inline-block;
+    margin-bottom: 18px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: $font-body;
+    font-style: normal;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: $sakura;
+    background: rgba(45, 27, 78, 0.85);
+    border: 1px solid rgba(255, 183, 213, 0.25);
+  }
+}
+
+.state {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.fallback {
+  gap: 18px;
+  text-align: center;
+  .petal {
+    font-size: 2.6rem;
+    animation: sway 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 14px rgba(255, 183, 213, 0.7));
+  }
+  p {
+    max-width: 520px;
+    font-family: $font-poetic;
+    font-style: italic;
+    font-size: var(--lyric-size);
+    line-height: 1.35;
+    color: $sakura;
+  }
+}
+
+@keyframes dot {
+  50% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-10deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(12deg);
+  }
+}

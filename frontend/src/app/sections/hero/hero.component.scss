@@ -1,0 +1,285 @@
+@use 'tokens' as *;
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 18px 20px 28px;
+  overflow: hidden;
+}
+
+// ── Navegação ──
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+
+  .brand {
+    font-family: $font-title;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    em {
+      font-style: normal;
+      color: $sakura;
+    }
+  }
+
+  ul {
+    display: none;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    border-radius: 999px;
+    @include glass(0.04);
+    @include md {
+      display: flex;
+    }
+  }
+
+  button {
+    border: 0;
+    background: none;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    transition:
+      color 0.25s,
+      background 0.25s;
+    &:hover {
+      color: $white;
+      background: rgba(255, 183, 213, 0.12);
+    }
+  }
+}
+
+// ── Conteúdo central ──
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 18px;
+  padding: 32px 0;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: clamp(170px, 42vw, 250px);
+  aspect-ratio: 1;
+  margin-bottom: 10px;
+  animation: float 6s ease-in-out infinite;
+}
+
+.ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, $sakura, $magenta, $lilac, $purple-700, $sakura);
+  animation: spin 9s linear infinite;
+  filter: blur(0.5px);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+
+  &.ring-2 {
+    inset: -22px;
+    opacity: 0.45;
+    animation-duration: 16s;
+    animation-direction: reverse;
+    background: conic-gradient(from 90deg, transparent, $sakura 20%, transparent 40%, $lilac 60%, transparent 80%);
+  }
+}
+
+.avatar {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(160deg, $purple-700, $purple-900);
+  box-shadow:
+    0 0 40px rgba(255, 183, 213, 0.35),
+    0 0 90px rgba(233, 30, 99, 0.25);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .fallback {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-family: $font-title;
+    font-size: 5rem;
+    color: $sakura;
+  }
+}
+
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 1.1rem;
+  transform-origin: 0 0;
+  animation: orbit 14s linear infinite;
+  animation-delay: calc(var(--i) * -2.8s);
+  filter: drop-shadow(0 0 6px rgba(255, 183, 213, 0.8));
+}
+
+.sparkle {
+  position: absolute;
+  color: $sakura;
+  animation: twinkle 2.4s ease-in-out infinite;
+  &.s1 {
+    top: -6%;
+    right: 2%;
+    font-size: 1.4rem;
+  }
+  &.s2 {
+    bottom: 4%;
+    left: -8%;
+    font-size: 1rem;
+    animation-delay: 1.2s;
+  }
+}
+
+.eyebrow {
+  font-family: $font-title;
+  font-size: 0.78rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: $sakura;
+}
+
+h1 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: clamp(3.4rem, 13vw, 7.5rem);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1;
+
+  .name {
+    background: linear-gradient(120deg, $white 0%, $sakura 45%, $magenta 75%, $lilac 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sheen 8s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(255, 183, 213, 0.25));
+  }
+
+  .kanji {
+    font-size: 0.42em;
+    color: rgba(255, 183, 213, 0.55);
+    writing-mode: vertical-rl;
+  }
+}
+
+.nickname {
+  margin-top: -6px;
+  font-family: $font-poetic;
+  font-style: italic;
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+  color: var(--text-dim);
+
+  span {
+    font-family: $font-title;
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: $sakura;
+    text-shadow: 0 0 18px rgba(255, 183, 213, 0.55);
+  }
+}
+
+.typewriter {
+  min-height: 3.4em;
+  max-width: 680px;
+  font-family: $font-poetic;
+  font-style: italic;
+  font-size: clamp(1.25rem, 3.4vw, 1.8rem);
+  line-height: 1.4;
+  color: $snow;
+
+  .caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 3px;
+    vertical-align: -0.15em;
+    background: $sakura;
+    box-shadow: 0 0 8px $sakura;
+    animation: blink 1s steps(1) infinite;
+  }
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.scroll-cue {
+  justify-self: center;
+  border: 1px solid rgba(255, 183, 213, 0.3);
+  background: rgba(255, 255, 255, 0.03);
+  color: $sakura;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  animation: bob 2.2s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes orbit {
+  from {
+    transform: rotate(0deg) translateX(calc(clamp(170px, 42vw, 250px) / 2 + 26px)) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(calc(clamp(170px, 42vw, 250px) / 2 + 26px)) rotate(-360deg);
+  }
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+}
+@keyframes sheen {
+  50% {
+    background-position: 100% center;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(8px);
+  }
+}

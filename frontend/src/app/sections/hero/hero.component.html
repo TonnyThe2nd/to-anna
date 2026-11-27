@@ -1,0 +1,50 @@
+<header class="hero">
+  <nav class="nav" aria-label="Seções">
+    <span class="brand">Sakura <em>Muse</em></span>
+    <ul>
+      @for (item of nav; track item.id) {
+        <li><button type="button" (click)="scrollTo(item.id)">{{ item.label }}</button></li>
+      }
+    </ul>
+  </nav>
+
+  <div class="content">
+    <!-- Avatar com moldura anime: anel em gradiente girando + pétalas orbitando -->
+    <div class="avatar-wrap">
+      <div class="ring" aria-hidden="true"></div>
+      <div class="ring ring-2" aria-hidden="true"></div>
+      <div class="avatar">
+        @if (!avatarFailed()) {
+          <img [src]="site.avatarUrl" [alt]="'Retrato de ' + site.name" (error)="avatarFailed.set(true)" />
+        } @else {
+          <span class="fallback" aria-hidden="true">{{ site.kanji }}</span>
+        }
+      </div>
+      @for (i of [0, 1, 2, 3, 4]; track i) {
+        <span class="orbit" [style.--i]="i" aria-hidden="true">🌸</span>
+      }
+      <span class="sparkle s1" aria-hidden="true">✦</span>
+      <span class="sparkle s2" aria-hidden="true">✧</span>
+    </div>
+
+    <p class="eyebrow">pra você, em pétalas, música e palavras</p>
+    <h1>
+      <span class="name">{{ site.name }}</span>
+      <span class="kanji" aria-hidden="true">{{ site.kanji }}</span>
+    </h1>
+    <p class="nickname">ou, carinhosamente, <span>{{ site.nickname }}</span> 🌸</p>
+
+    <p class="typewriter" aria-live="polite">
+      <span>{{ typed() }}</span><span class="caret" aria-hidden="true"></span>
+    </p>
+
+    <div class="cta">
+      <button type="button" class="btn-glow" (click)="scrollTo('qualidades')">Conhecer cada detalhe</button>
+      <button type="button" class="btn-glow ghost" (click)="scrollTo('player')">Ouvir as músicas</button>
+    </div>
+  </div>
+
+  <button type="button" class="scroll-cue" (click)="scrollTo('qualidades')" aria-label="Rolar para baixo">
+    <app-icon name="arrowDown" />
+  </button>
+</header>

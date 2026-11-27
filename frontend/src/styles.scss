@@ -1,0 +1,325 @@
+// Estilos globais — paleta, tipografia, utilitários, skeletons e animações base.
+@use 'tokens' as *;
+
+:root {
+  --purple-900: #{$purple-900};
+  --purple-700: #{$purple-700};
+  --sakura: #{$sakura};
+  --sakura-deep: #{$sakura-deep};
+  --white: #{$white};
+  --snow: #{$snow};
+  --black: #{$black};
+  --magenta: #{$magenta};
+  --lilac: #{$lilac};
+  --text-dim: rgba(245, 245, 247, 0.68);
+  --radius: 22px;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: $font-body;
+  font-size: 16px;
+  line-height: 1.65;
+  color: $snow;
+  background:
+    radial-gradient(1200px 800px at 85% -10%, rgba(179, 136, 255, 0.18), transparent 60%),
+    radial-gradient(900px 700px at -10% 30%, rgba(233, 30, 99, 0.12), transparent 60%),
+    radial-gradient(1000px 900px at 50% 120%, rgba(45, 27, 78, 0.9), transparent 70%),
+    linear-gradient(180deg, $black 0%, $purple-900 45%, $black 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  // Cursor de pétala (o PetalCursorComponent adiciona um brilho que segue o mouse)
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 4 C 14 2, 24 8, 22 18 C 20 24, 12 25, 8 20 C 4 15, 3 9, 4 4 Z' fill='%23ffb7d5' stroke='%23e91e63' stroke-width='1.2'/%3E%3Cpath d='M5 5 Q 12 12 18 18' stroke='%23e91e63' stroke-width='0.8' fill='none' opacity='0.6'/%3E%3C/svg%3E")
+      3 3,
+    auto;
+}
+
+a,
+button,
+[role='button'],
+input[type='range'],
+input[type='checkbox'],
+label {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 28 28'%3E%3Cpath d='M4 4 C 14 2, 24 8, 22 18 C 20 24, 12 25, 8 20 C 4 15, 3 9, 4 4 Z' fill='%23e91e63' stroke='%23ffb7d5' stroke-width='1.4'/%3E%3C/svg%3E")
+      3 3,
+    pointer;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: $font-title;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: rgba(255, 183, 213, 0.35);
+  color: $white;
+}
+
+:focus-visible {
+  outline: 2px solid $sakura;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+// Barra de rolagem temática
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: $black;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient($purple-700, $magenta);
+  border-radius: 10px;
+  border: 2px solid $black;
+}
+
+// ───────── Utilitários compartilhados ─────────
+
+.section {
+  position: relative;
+  padding: clamp(72px, 12vw, 140px) 20px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.section-head {
+  text-align: center;
+  margin-bottom: clamp(36px, 6vw, 64px);
+
+  .eyebrow {
+    display: inline-block;
+    font-family: $font-title;
+    font-size: 0.78rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: $sakura;
+    margin-bottom: 14px;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    background: linear-gradient(120deg, $white 10%, $sakura 50%, $lilac 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .lede {
+    margin: 16px auto 0;
+    max-width: 640px;
+    font-family: $font-poetic;
+    font-style: italic;
+    font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+    color: var(--text-dim);
+  }
+}
+
+.glass {
+  @include glass;
+  border-radius: var(--radius);
+}
+
+/** Botão com glow rosa — usado em fechar modal, enviar etc. */
+.btn-glow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border: 1px solid rgba(255, 183, 213, 0.5);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(233, 30, 99, 0.85), rgba(179, 136, 255, 0.7));
+  color: $white;
+  font-family: $font-title;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition:
+    transform 0.3s $ease-soft,
+    box-shadow 0.3s $ease-soft,
+    filter 0.3s;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    @include glow(1);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    filter: grayscale(0.4);
+  }
+
+  &.ghost {
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: $snow;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s $ease-soft;
+
+  &:hover {
+    background: rgba(255, 183, 213, 0.1);
+    color: $sakura;
+    @include glow(0.5);
+  }
+
+  &.active {
+    color: $sakura;
+    border-color: rgba(255, 183, 213, 0.35);
+  }
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+
+  label {
+    font-family: $font-title;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    color: $sakura;
+  }
+
+  input,
+  textarea,
+  select {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 183, 213, 0.18);
+    background: rgba(10, 10, 15, 0.55);
+    color: $snow;
+    font: inherit;
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s;
+
+    &:focus {
+      outline: none;
+      border-color: $sakura;
+      box-shadow: 0 0 0 4px rgba(255, 183, 213, 0.12);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 130px;
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+}
+
+// ───────── Skeletons roxo/rosa ─────────
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(45, 27, 78, 0.55);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 183, 213, 0.14), rgba(179, 136, 255, 0.12), transparent);
+    animation: shimmer 1.6s infinite;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+// ───────── Scroll reveal (diretiva appReveal) ─────────
+[appReveal] {
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 0.9s $ease-soft,
+    transform 0.9s $ease-soft;
+  transition-delay: var(--reveal-delay, 0ms);
+
+  &.revealed {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@include reduced-motion {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [appReveal] {
+    opacity: 1;
+    transform: none;
+  }
+}

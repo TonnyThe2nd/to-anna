@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Placeholder do avatar: troque por uma foto (ex.: public/ana.jpg) em src/app/data/site-texts.ts -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d1b4e"/><stop offset="1" stop-color="#1a0b2e"/></linearGradient>
+    <radialGradient id="moon" cx="50%" cy="50%"><stop offset="0" stop-color="#ffe4ef"/><stop offset=".7" stop-color="#ffb7d5"/><stop offset="1" stop-color="#e91e63" stop-opacity=".2"/></radialGradient>
+    <g id="petal"><path d="M0 0 C -6 -6 -6 -14 -2 -19 L 0 -16 L 2 -19 C 6 -14 6 -6 0 0Z" fill="#ffb7d5"/></g>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <circle cx="200" cy="170" r="110" fill="url(#moon)" opacity=".9"/>
+  <path d="M0 330 Q 100 270 200 310 T 400 300 V400 H0Z" fill="#0a0a0f" opacity=".85"/>
+  <path d="M40 400 C 60 300 120 250 190 240 C 150 270 130 320 140 400Z" fill="#0a0a0f"/>
+  <path d="M190 240 C 230 220 300 200 330 140" stroke="#0a0a0f" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M260 210 C 280 200 300 205 320 190" stroke="#0a0a0f" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <g fill="#ffb7d5">
+    <circle cx="330" cy="140" r="16"/><circle cx="312" cy="128" r="12"/><circle cx="345" cy="122" r="11"/><circle cx="320" cy="190" r="12"/><circle cx="300" cy="200" r="9"/><circle cx="290" cy="215" r="10" fill="#f8a5c2"/>
+  </g>
+  <use href="#petal" transform="translate(110 120) rotate(30)"/>
+  <use href="#petal" transform="translate(270 80) rotate(-40) scale(.8)"/>
+  <use href="#petal" transform="translate(80 230) rotate(80) scale(.7)"/>
+  <use href="#petal" transform="translate(240 270) rotate(160) scale(.9)"/>
+  <text x="200" y="372" text-anchor="middle" font-family="'Zen Maru Gothic', sans-serif" font-size="44" fill="#ffb7d5" opacity=".9">花</text>
+</svg>

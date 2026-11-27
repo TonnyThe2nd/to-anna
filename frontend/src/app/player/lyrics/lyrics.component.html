@@ -1,0 +1,46 @@
+<div class="viewport" #viewport>
+  @if (synced()) {
+    <!-- LRC sincronizado -->
+    <ul class="lines" #list [class.karaoke]="player.karaoke()">
+      @for (line of lines(); track $index; let i = $index) {
+        <li
+          [class.active]="i === active()"
+          [class.past]="i < active()"
+          [style.--dist]="dist(i)"
+          (click)="seekTo(line)"
+          [attr.aria-current]="i === active() ? 'true' : null"
+        >
+          @if (isInstrumental(line.text)) {
+            <span class="txt instrumental" aria-label="instrumental"><i></i><i></i><i></i></span>
+          } @else {
+            <span class="txt" [style.--p.%]="i === active() ? lineProgress() * 100 : i < active() ? 100 : 0">{{ line.text }}</span>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (hasPlain()) {
+    <!-- Texto puro (sem sincronia) -->
+    <div class="plain" #plainBox (wheel)="markUserScroll()" (touchmove)="markUserScroll()">
+      <span class="badge">letra sem sincronia</span>
+      @for (l of plain(); track $index) {
+        @if (l.trim()) {
+          <p>{{ l }}</p>
+        } @else {
+          <p class="gap" aria-hidden="true"></p>
+        }
+      }
+    </div>
+  } @else if (loading()) {
+    <div class="state">
+      <div class="skeleton" style="height: 30px; width: 70%"></div>
+      <div class="skeleton" style="height: 30px; width: 55%; margin-top: 18px"></div>
+      <div class="skeleton" style="height: 30px; width: 62%; margin-top: 18px"></div>
+    </div>
+  } @else {
+    <!-- Fallback poético -->
+    <div class="state fallback">
+      <span class="petal" aria-hidden="true">🌸</span>
+      <p>{{ lyrics()?.fallback ?? 'Deixe a melodia te guiar por essa pétala de som…' }}</p>
+    </div>
+  }
+</div>

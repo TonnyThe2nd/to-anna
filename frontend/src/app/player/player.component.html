@@ -1,0 +1,163 @@
+<section class="section" id="player">
+  <div class="section-head" appReveal>
+    <span class="eyebrow">trilha sonora</span>
+    <h2>Músicas que me lembram você</h2>
+    <p class="lede">Aperte o play, deixe a letra acender linha por linha — e repare como cada verso parece ter sido escrito pensando em você.</p>
+  </div>
+
+  <div class="card" appReveal>
+    @if (trackService.loading() && !player.tracks().length) {
+      <!-- Skeleton enquanto a API responde -->
+      <div class="stage">
+        <div class="left">
+          <div class="skeleton cover-skel"></div>
+          <div class="skeleton" style="height: 22px; width: 70%; margin: 22px auto 0"></div>
+          <div class="skeleton" style="height: 14px; width: 40%; margin: 10px auto 0"></div>
+        </div>
+        <div class="lyrics-col">
+          @for (i of [0, 1, 2, 3, 4]; track i) {
+            <div class="skeleton" style="height: 30px; margin: 20px auto 0" [style.width.%]="50 + (i % 3) * 15"></div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="stage">
+        <!-- Coluna da capa + controles -->
+        <div class="left">
+          <div class="cover-wrap" [class.playing]="player.isPlaying()">
+            <div class="halo" aria-hidden="true" [style.background-image]="cover() ? 'url(' + cover() + ')' : null"></div>
+            @if (cover()) {
+              <img class="cover" [src]="cover()" [alt]="'Capa de ' + (player.current()?.title ?? '')" />
+            } @else {
+              <div class="cover placeholder" aria-hidden="true">🌸</div>
+            }
+          </div>
+
+          <div class="meta">
+            <h3>{{ player.current()?.title ?? '—' }}</h3>
+            <p>{{ player.current()?.artist ?? '' }}</p>
+          </div>
+
+          <app-visualizer class="viz" />
+
+          <!-- Barra de progresso com thumb de pétala -->
+          <div class="progress">
+            <input
+              type="range"
+              min="0"
+              max="1000"
+              step="1"
+              aria-label="Posição na faixa"
+              [value]="player.progress() * 1000"
+              [style.--pct.%]="pct()"
+              (input)="onSeek($event)"
+            />
+            <div class="times">
+              <span>{{ fmt(player.currentTime()) }}</span>
+              <span>{{ fmt(player.duration()) }}</span>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button type="button" class="icon-btn" [class.active]="player.shuffle()" (click)="player.toggleShuffle()" [attr.aria-pressed]="player.shuffle()" aria-label="Aleatório" title="Aleatório">
+              <app-icon name="shuffle" />
+            </button>
+            <button type="button" class="icon-btn" (click)="player.prev()" aria-label="Anterior" title="Anterior"><app-icon name="prev" /></button>
+            <button type="button" class="play" [class.on]="player.isPlaying()" (click)="player.toggle()" [attr.aria-label]="player.isPlaying() ? 'Pausar' : 'Tocar'">
+              @if (player.buffering() && player.isPlaying()) {
+                <span class="spinner" aria-hidden="true"></span>
+              } @else {
+                <app-icon [name]="player.isPlaying() ? 'pause' : 'play'" />
+              }
+            </button>
+            <button type="button" class="icon-btn" (click)="player.next()" aria-label="Próxima" title="Próxima"><app-icon name="next" /></button>
+            <button type="button" class="icon-btn repeat" [class.active]="player.repeat() !== 'off'" (click)="player.cycleRepeat()" [attr.aria-label]="repeatLabel()" [title]="repeatLabel()">
+              <app-icon name="repeat" />
+              @if (player.repeat() === 'one') {
+                <span class="one">1</span>
+              }
+            </button>
+          </div>
+
+          <div class="sub-controls">
+            <div class="volume">
+              <button type="button" class="icon-btn small" (click)="player.toggleMute()" [attr.aria-label]="player.muted() ? 'Ativar som' : 'Silenciar'">
+                <app-icon [name]="player.muted() || player.volume() === 0 ? 'mute' : 'volume'" />
+              </button>
+              <input type="range" min="0" max="100" aria-label="Volume" [value]="volPct()" [style.--pct.%]="volPct()" (input)="onVolume($event)" />
+            </div>
+            <button type="button" class="icon-btn small" [class.active]="player.karaoke()" (click)="player.karaoke.set(!player.karaoke())" [attr.aria-pressed]="player.karaoke()" title="Efeito karaokê" aria-label="Efeito karaokê">
+              <app-icon name="karaoke" />
+            </button>
+            <button type="button" class="icon-btn small list-toggle" (click)="drawerOpen.set(true)" aria-label="Abrir lista de faixas" title="Faixas">
+              <app-icon name="list" />
+            </button>
+            <button type="button" class="icon-btn small" (click)="player.toggleMode()" title="Lyrics em tela cheia" aria-label="Lyrics em tela cheia">
+              <app-icon name="expand" />
+            </button>
+          </div>
+        </div>
+
+        <!-- Painel de lyrics -->
+        <div class="lyrics-col">
+          @if (player.mode() === 'cover') {
+            <app-lyrics variant="panel" />
+          }
+        </div>
+
+        <!-- Lista lateral (desktop) / drawer (mobile) -->
+        <aside class="tracks" [class.open]="drawerOpen()">
+          <button type="button" class="icon-btn close-drawer" (click)="drawerOpen.set(false)" aria-label="Fechar lista"><app-icon name="close" /></button>
+          <app-track-list (picked)="drawerOpen.set(false)" />
+        </aside>
+        @if (drawerOpen()) {
+          <div class="drawer-backdrop" (click)="drawerOpen.set(false)"></div>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Modo "Lyrics em tela cheia" -->
+@if (player.mode() === 'lyrics') {
+  <div class="fullscreen" animate.enter="fs-enter" animate.leave="fs-leave" role="dialog" aria-modal="true" aria-label="Letra em tela cheia">
+    <div class="fs-bg" aria-hidden="true" [style.background-image]="cover() ? 'url(' + cover() + ')' : null"></div>
+    <header class="fs-top">
+      @if (cover()) {
+        <img [src]="cover()" alt="" />
+      }
+      <div>
+        <strong>{{ player.current()?.title }}</strong>
+        <small>{{ player.current()?.artist }}</small>
+      </div>
+      <button type="button" class="icon-btn" [class.active]="player.karaoke()" (click)="player.karaoke.set(!player.karaoke())" aria-label="Efeito karaokê"><app-icon name="karaoke" /></button>
+      <button type="button" class="icon-btn" (click)="player.toggleMode()" aria-label="Sair da tela cheia" title="Voltar (Esc)"><app-icon name="collapse" /></button>
+    </header>
+
+    <app-lyrics variant="full" class="fs-lyrics" />
+
+    <footer class="fs-bottom">
+      <div class="progress">
+        <input type="range" min="0" max="1000" aria-label="Posição na faixa" [value]="player.progress() * 1000" [style.--pct.%]="pct()" (input)="onSeek($event)" />
+        <div class="times">
+          <span>{{ fmt(player.currentTime()) }}</span>
+          <span>{{ fmt(player.duration()) }}</span>
+        </div>
+      </div>
+      <div class="controls">
+        <button type="button" class="icon-btn" [class.active]="player.shuffle()" (click)="player.toggleShuffle()" aria-label="Aleatório"><app-icon name="shuffle" /></button>
+        <button type="button" class="icon-btn" (click)="player.prev()" aria-label="Anterior"><app-icon name="prev" /></button>
+        <button type="button" class="play" [class.on]="player.isPlaying()" (click)="player.toggle()" [attr.aria-label]="player.isPlaying() ? 'Pausar' : 'Tocar'">
+          <app-icon [name]="player.isPlaying() ? 'pause' : 'play'" />
+        </button>
+        <button type="button" class="icon-btn" (click)="player.next()" aria-label="Próxima"><app-icon name="next" /></button>
+        <button type="button" class="icon-btn repeat" [class.active]="player.repeat() !== 'off'" (click)="player.cycleRepeat()" [attr.aria-label]="repeatLabel()">
+          <app-icon name="repeat" />
+          @if (player.repeat() === 'one') {
+            <span class="one">1</span>
+          }
+        </button>
+      </div>
+    </footer>
+  </div>
+}
