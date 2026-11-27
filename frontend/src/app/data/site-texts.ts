@@ -28,10 +28,10 @@ export const SITE = {
    * Número de WhatsApp que recebe os recados: só dígitos, com código do país e DDD.
    * Ex.: '5511987654321'. Ao enviar, abre o WhatsApp com a mensagem já escrita.
    */
-  whatsappNumber: '',
+  whatsappNumber: '5516988016699',
 
   /** Data de início do contador "Dias que você me inspira" (AAAA-MM-DD), caso não esteja em data/stats.json. */
-  sinceDate: '2026-01-01',
+  sinceDate: '2026-11-27',
 
   /** Resposta poética padrão após o envio (as de data/content.json têm prioridade). */
   messageFallbackReply:
