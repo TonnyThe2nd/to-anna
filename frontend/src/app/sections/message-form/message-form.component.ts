@@ -1,11 +1,15 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MessageService } from '../../core/services/data.services';
+import { ContentService } from '../../core/services/data.services';
+import { ToastService } from '../../core/services/toast.service';
 import { SITE } from '../../data/site-texts';
 import { PetalBurstComponent } from '../../shared/petal-burst/petal-burst.component';
 import { RevealDirective } from '../../shared/reveal.directive';
 
-/** "Deixe um recado": POST /api/messages + explosão de pétalas + resposta poética do back. */
+/**
+ * "Me deixa um recado": abre o WhatsApp com a mensagem já escrita para SITE.whatsappNumber,
+ * dispara a explosão de pétalas e mostra uma resposta poética (data/content.json).
+ */
 @Component({
   selector: 'app-message-form',
   imports: [FormsModule, RevealDirective, PetalBurstComponent],
@@ -23,7 +27,7 @@ import { RevealDirective } from '../../shared/reveal.directive';
         @if (reply(); as r) {
           <div class="thanks">
             <span class="flower" aria-hidden="true">🌸</span>
-            <h3>Recado guardado</h3>
+            <h3>Recado a caminho</h3>
             <p>{{ r }}</p>
             <button type="button" class="btn-glow ghost" (click)="reset()">escrever outro</button>
           </div>
@@ -38,8 +42,8 @@ import { RevealDirective } from '../../shared/reveal.directive';
               <textarea id="mf-msg" name="message" [(ngModel)]="message" required minlength="2" maxlength="1000" placeholder="o que o seu coração quer deixar dito…"></textarea>
               <span class="hint">{{ message().length }}/1000</span>
             </div>
-            <button type="submit" class="btn-glow" [disabled]="sending() || !name().trim() || message().trim().length < 2">
-              {{ sending() ? 'enviando com cuidado…' : 'enviar recado 🌸' }}
+            <button type="submit" class="btn-glow" [disabled]="!name().trim() || message().trim().length < 2">
+              enviar pelo WhatsApp 🌸
             </button>
           </form>
         }
@@ -97,30 +101,36 @@ import { RevealDirective } from '../../shared/reveal.directive';
   `,
 })
 export class MessageFormComponent {
-  private svc = inject(MessageService);
+  private content = inject(ContentService);
+  private toast = inject(ToastService);
   private burst = viewChild.required<PetalBurstComponent>('burst');
 
   protected name = signal('');
   protected message = signal('');
-  protected sending = signal(false);
   protected reply = signal<string | null>(null);
 
   async submit(): Promise<void> {
     const name = this.name().trim();
     const message = this.message().trim();
-    if (!name || message.length < 2 || this.sending()) return;
-    this.sending.set(true);
-    try {
-      const res = await this.svc.send({ name, message });
-      this.reply.set(res.reply || SITE.messageFallbackReply);
-      this.burst().fire();
-      this.name.set('');
-      this.message.set('');
-    } catch {
-      /* o interceptor mostra o toast; o texto digitado é preservado */
-    } finally {
-      this.sending.set(false);
+    if (!name || message.length < 2) return;
+
+    const number = SITE.whatsappNumber.replace(/\D/g, '');
+    if (!number) {
+      this.toast.error('WhatsApp não configurado', 'Defina whatsappNumber em src/app/data/site-texts.ts.');
+      return;
     }
+
+    // Abre o WhatsApp de forma síncrona (dentro do clique), senão o navegador bloqueia o pop-up
+    const text = `🌸 Recado de ${name}, pelo Sakura Muse:
+
+${message}`;
+    window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+
+    this.burst().fire();
+    this.name.set('');
+    this.message.set('');
+    const c = await this.content.get();
+    this.reply.set(this.content.pick(c.messageReplies, SITE.messageFallbackReply).replace('{nome}', name));
   }
 
   reset(): void {

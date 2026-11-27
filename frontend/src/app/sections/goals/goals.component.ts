@@ -1,14 +1,12 @@
 import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { Goal } from '../../core/models';
-import { AdminService } from '../../core/services/admin.service';
 import { GoalService, StatsService } from '../../core/services/data.services';
-import { ToastService } from '../../core/services/toast.service';
 import { RevealDirective } from '../../shared/reveal.directive';
 
 /**
- * Contador "Dias que você me inspira" (vindo de /api/stats, com animação de contagem)
- * + checklist de metas (marcar exige a X-Admin-Key — pedida num diálogo).
+ * Contador "Dias que você me inspira" (calculado a partir de data/stats.json, com animação)
+ * + checklist de metas, somente leitura: para marcar uma meta, mude "done" para true
+ * em public/data/goals.json e publique de novo.
  */
 @Component({
   selector: 'app-goals',
@@ -30,7 +28,7 @@ import { RevealDirective } from '../../shared/reveal.directive';
             <div class="mini">
               <div><strong>{{ s.total_goals_done }}</strong><span>metas cumpridas</span></div>
               <div><strong>{{ s.total_tracks }}</strong><span>músicas</span></div>
-              <div><strong>{{ s.total_messages }}</strong><span>recados</span></div>
+              <div><strong>{{ s.total_quotes }}</strong><span>frases</span></div>
             </div>
           } @else {
             <div class="skeleton" style="width: 60%; height: 90px; margin: 0 auto"></div>
@@ -54,8 +52,8 @@ import { RevealDirective } from '../../shared/reveal.directive';
           <ul>
             @for (g of goals.goals(); track g.id) {
               <li [class.done]="g.done">
-                <label>
-                  <input type="checkbox" [checked]="g.done" (click)="$event.preventDefault(); toggle(g)" />
+                <label class="readonly">
+                  <span class="sr-only">{{ g.done ? 'Meta cumprida:' : 'Meta em andamento:' }}</span>
                   <span class="check" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                   </span>
@@ -69,7 +67,7 @@ import { RevealDirective } from '../../shared/reveal.directive';
               </li>
             }
           </ul>
-          <p class="note">Marcar uma meta exige a chave de quem cuida do jardim 🔑</p>
+          <p class="note">Cada uma vai ganhando o seu ✔ conforme eu for cumprindo 🌸</p>
         </div>
       </div>
     </section>
@@ -266,6 +264,9 @@ import { RevealDirective } from '../../shared/reveal.directive';
         color: $sakura;
       }
     }
+    label.readonly {
+      cursor: default;
+    }
     .note {
       margin-top: 14px;
       font-size: 0.78rem;
@@ -282,8 +283,6 @@ import { RevealDirective } from '../../shared/reveal.directive';
 export class GoalsComponent {
   protected goals = inject(GoalService);
   protected stats = inject(StatsService);
-  private admin = inject(AdminService);
-  private toast = inject(ToastService);
 
   protected display = signal(0);
   protected doneCount = computed(() => this.goals.goals().filter((g) => g.done).length);
@@ -314,16 +313,5 @@ export class GoalsComponent {
       };
       this.raf = requestAnimationFrame(step);
     });
-  }
-
-  async toggle(goal: Goal): Promise<void> {
-    if (!(await this.admin.ensureKey())) return;
-    try {
-      await this.goals.toggle(goal);
-      if (!goal.done) this.toast.success('Meta cumprida 🌸', `“${goal.title}” — um passo a mais na direção certa.`);
-      void this.stats.load();
-    } catch {
-      /* interceptor já avisou */
-    }
   }
 }

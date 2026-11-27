@@ -1,4 +1,4 @@
-// Modelos espelhando o contrato da API FastAPI.
+// Modelos dos arquivos JSON em public/data/.
 
 export type TrackSource = 'file' | 'youtube';
 
@@ -13,8 +13,6 @@ export interface Track {
   plainLyrics?: string | null;
   durationSec: number;
 }
-
-export type TrackCreate = Omit<Track, 'id'>;
 
 export interface Lyrics {
   lrc?: string | null;
@@ -33,32 +31,12 @@ export interface Quote {
   text: string;
 }
 
-export interface MessageCreate {
-  name: string;
-  message: string;
-}
-
-export interface Message extends MessageCreate {
-  id: string;
-  createdAt: string;
-}
-
-export interface MessageReceipt {
-  id: string;
-  reply: string;
-}
-
 export interface Goal {
   id: string;
   title: string;
   description: string;
   done: boolean;
   doneAt: string | null;
-}
-
-export interface GoalCreate {
-  title: string;
-  description: string;
 }
 
 export interface TimelineMoment {
@@ -68,12 +46,25 @@ export interface TimelineMoment {
   text: string;
 }
 
+/** Conteúdo de public/data/stats.json. */
+export interface StatsConfig {
+  since_date: string | null;
+  extra_days: number;
+}
+
+/** Estatísticas calculadas no navegador. */
 export interface Stats {
   days_inspired: number;
   since_date: string;
-  total_messages: number;
+  total_quotes: number;
   total_tracks: number;
   total_goals_done: number;
+}
+
+/** Conteúdo de public/data/content.json. */
+export interface SiteContent {
+  messageReplies: string[];
+  lyricsFallback: string[];
 }
 
 export interface Quality {

@@ -1,12 +1,11 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { SITE } from '../../data/site-texts';
 import { IconComponent } from '../../shared/icon/icon.component';
 
 /** Rodapé com assinatura poética e ícones sociais. */
 @Component({
   selector: 'app-footer',
-  imports: [IconComponent, RouterLink],
+  imports: [IconComponent],
   template: `
     <footer>
       <div class="petals" aria-hidden="true">🌸 · 🌸 · 🌸</div>
@@ -17,10 +16,7 @@ import { IconComponent } from '../../shared/icon/icon.component';
           <a class="icon-btn" [href]="s.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="s.label"><app-icon [name]="s.icon" /></a>
         }
       </nav>
-      <p class="small">
-        Sakura Muse · {{ year }} ·
-        <a routerLink="/admin" class="admin">cuidar do jardim</a>
-      </p>
+      <p class="small">Sakura Muse · {{ year }}</p>
     </footer>
   `,
   styles: `
@@ -60,14 +56,6 @@ import { IconComponent } from '../../shared/icon/icon.component';
     .small {
       font-size: 0.78rem;
       color: var(--text-dim);
-    }
-    .admin {
-      color: inherit;
-      text-decoration: none;
-      border-bottom: 1px dashed rgba(255, 183, 213, 0.3);
-      &:hover {
-        color: $sakura;
-      }
     }
   `,
 })

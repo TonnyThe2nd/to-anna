@@ -1,4 +1,4 @@
-"""Importa letras para app/data/tracks.json.
+"""Importa letras para frontend/public/data/tracks.json.
 
 Uso (na pasta backend/):
     python scripts/import_lyrics.py letras.json
@@ -26,7 +26,8 @@ import sys
 import unicodedata
 from pathlib import Path
 
-TRACKS = Path(__file__).resolve().parent.parent / "app" / "data" / "tracks.json"
+# O site é estático: as faixas vivem em frontend/public/data/tracks.json
+TRACKS = Path(__file__).resolve().parents[2] / "frontend" / "public" / "data" / "tracks.json"
 TIME = re.compile(r"^(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?$")
 
 
@@ -88,7 +89,7 @@ def main() -> int:
         print(f"  {'ok' if notes else '--'} {track['title']}: {', '.join(notes) or 'sem letra no arquivo'}")
 
     io.open(TRACKS, "w", encoding="utf-8").write(json.dumps(tracks, ensure_ascii=False, indent=2) + "\n")
-    print("tracks.json atualizado. Reinicie o uvicorn para carregar.")
+    print("tracks.json atualizado. Faça commit e push para publicar.")
     return 0
 
 

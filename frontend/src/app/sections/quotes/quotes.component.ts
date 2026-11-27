@@ -4,7 +4,7 @@ import { RevealDirective } from '../../shared/reveal.directive';
 
 const ROTATE_MS = 12000;
 
-/** Frases rotativas vindas de /api/quotes — troca a cada ~12s com fade + zoom. */
+/** Frases rotativas vindas de data/quotes.json — troca a cada ~12s com fade + zoom. */
 @Component({
   selector: 'app-quotes',
   imports: [RevealDirective],

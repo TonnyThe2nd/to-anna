@@ -1,0 +1,30 @@
+[
+  {
+    "id": "g-01",
+    "title": "Conquistar a sua confiança",
+    "description": "Sem pressa e sem promessa grande: com constância. Estar presente nos dias comuns, cumprir o que eu digo, respeitar o seu tempo como quem respeita uma estação — sabendo que confiança não se pede, se cultiva.",
+    "done": false,
+    "doneAt": null
+  },
+  {
+    "id": "g-02",
+    "title": "Evoluir todos os dias para ser digno do seu sorriso",
+    "description": "Ser um pouco melhor por dia: no corpo, na cabeça, no caráter. Que o seu sorriso encontre, do outro lado, alguém que também está se construindo com seriedade.",
+    "done": false,
+    "doneAt": null
+  },
+  {
+    "id": "g-03",
+    "title": "Dividir uma estrada ao seu lado",
+    "description": "Não para disputar o asfalto — só para dividir o vento, os sinais vermelhos, a parada no fim do caminho e a conversa que começa quando os capacetes saem.",
+    "done": false,
+    "doneAt": null
+  },
+  {
+    "id": "g-04",
+    "title": "Somar ao seu foco, nunca competir com ele",
+    "description": "Jamais ser distração do que você está construindo. Incentivar a sua disciplina, comemorar cada prova e cada conquista sua como se fosse minha, porque, de algum jeito, também me ensina.",
+    "done": false,
+    "doneAt": null
+  }
+]

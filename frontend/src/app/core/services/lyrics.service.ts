@@ -1,42 +1,31 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import { api } from '../api';
 import { Lyrics, LyricLine, Track } from '../models';
+import { ContentService } from './data.services';
 
 const DEFAULT_FALLBACK = 'Deixe a melodia te guiar por essa pétala de som…';
 
-/** Busca e interpreta letras (LRC sincronizado ou texto puro). */
+/** Monta as lyrics de uma faixa (vêm embutidas no tracks.json) e interpreta LRC. */
 @Injectable({ providedIn: 'root' })
 export class LyricsService {
-  private http = inject(HttpClient);
+  private content = inject(ContentService);
   private cache = new Map<string, Lyrics>();
 
-  /**
-   * Retorna as lyrics de uma faixa. Se a faixa já trouxer lrc/plainLyrics embutidos,
-   * ainda assim consulta o endpoint (uma vez) para obter a frase poética de fallback.
-   */
   async get(track: Track): Promise<Lyrics> {
     const cached = this.cache.get(track.id);
     if (cached) return cached;
-    let result: Lyrics = { lrc: track.lrc, plainLyrics: track.plainLyrics, fallback: DEFAULT_FALLBACK };
-    try {
-      const remote = await firstValueFrom(this.http.get<Lyrics>(api(`/api/tracks/${track.id}/lyrics`)));
-      result = {
-        lrc: remote.lrc ?? track.lrc,
-        plainLyrics: remote.plainLyrics ?? track.plainLyrics,
-        fallback: remote.fallback || DEFAULT_FALLBACK,
-      };
-    } catch {
-      /* offline: usa o que veio embutido na faixa */
-    }
+    const c = await this.content.get();
+    const result: Lyrics = {
+      lrc: track.lrc,
+      plainLyrics: track.plainLyrics,
+      fallback: this.content.pick(c.lyricsFallback, DEFAULT_FALLBACK),
+    };
     this.cache.set(track.id, result);
     return result;
   }
 
   /**
    * Interpreta LRC. Aceita várias marcas na mesma linha ([00:12.00][01:30.00]texto),
-   * frações com 2 ou 3 dígitos e ignora metadados ([ar:], [ti:], [offset:] é aplicado).
+   * frações com 2 ou 3 dígitos e aplica [offset:ms] se existir.
    */
   parseLrc(lrc: string | null | undefined): LyricLine[] {
     if (!lrc) return [];

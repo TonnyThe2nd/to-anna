@@ -24,7 +24,16 @@ export const SITE = {
 
   timelineAnchor: 'Por onde você passa, eu sinto vida, futuro, foco... você me dá vontade de vencer.',
 
-  /** Exibido caso a API esteja fora do ar no momento do envio do recado. */
+  /**
+   * Número de WhatsApp que recebe os recados: só dígitos, com código do país e DDD.
+   * Ex.: '5511987654321'. Ao enviar, abre o WhatsApp com a mensagem já escrita.
+   */
+  whatsappNumber: '',
+
+  /** Data de início do contador "Dias que você me inspira" (AAAA-MM-DD), caso não esteja em data/stats.json. */
+  sinceDate: '2026-01-01',
+
+  /** Resposta poética padrão após o envio (as de data/content.json têm prioridade). */
   messageFallbackReply:
     'Seu recado pousou aqui como pétala em água calma — leve, mas fazendo círculos que vão longe. Obrigado por deixar um pedaço seu neste jardim.',
 
