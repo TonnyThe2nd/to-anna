@@ -1,5 +1,6 @@
 # 🌸 Sakura Muse
 
+<<<<<<< HEAD
 Um site-tributo romântico, em estética *anime dark + sakura*: pétalas caindo, qualidades com textos poéticos, uma timeline do que ela desperta (tudo escrito em segunda pessoa, falando direto com ela), um player com lyrics, contador, metas, frases rotativas e recados por WhatsApp.
 
 **O site é 100% estático** e roda inteiro no GitHub Pages, sem servidor: carrega na hora, sem esperar API acordar.
@@ -65,3 +66,5 @@ O script atualiza `frontend/public/data/tracks.json`. Aceita `letra_sincronizada
 ## Músicas e visualizador
 
 As faixas tocam pelo YouTube (`"source": "youtube"`), e nelas o visualizador usa ondas simuladas, porque o YouTube não deixa ler o áudio. Para ondas reais, coloque o MP3 em `frontend/public/audio/` e use `"source": "file"`, `"audioUrl": "audio/minha-musica.mp3"`.
+=======
+>>>>>>> 7de55668f1c3300b85b27a7e56e05515c7c98ebd
