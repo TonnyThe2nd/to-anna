@@ -32,7 +32,10 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - run: npm ci
+      # npm ci é o normal; se o lock gerado no Windows faltar algum opcional de
+      # outra plataforma, cai para npm install em vez de derrubar o deploy.
+      - name: Install
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
       # base-href = /<nome-do-repositório>/ (ex.: /sakura-muse/)
       - name: Build
